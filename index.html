@@ -100,10 +100,12 @@ $("#send").onclick=async()=>{
   fotos:["A","B"].map(l=>({lado:l,data:fotos[l].split(",")[1]}))};
  if(!CONFIG.ENDPOINT)return msg("Falta configurar el envío (ENDPOINT en config.js).","m-er");
  $("#send").disabled=true;$("#send").textContent="Enviando…";
- try{await fetch(CONFIG.ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+ try{const r=await fetch(CONFIG.ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  const t=(await r.text()).trim();
+  if(t!=="ok")throw new Error(t.slice(0,160)||("HTTP "+r.status));
   $("#ovp").innerHTML="<b>"+cli.nombre+"</b><br>"+payload.fecha+" · "+rep;$("#ov").style.display="flex";
   fotos.A=fotos.B=null;ladoUI("A");ladoUI("B");$("#com").value="";$("#msg").style.display="none"}
- catch(e){msg("No se pudo enviar. Revisá la conexión e intentá de nuevo.","m-er")}
+ catch(e){msg("No se pudo enviar: "+(e.message||e)+". Revisá la conexión o el permiso del script.","m-er")}
  $("#send").disabled=false;$("#send").textContent="Enviar fotos"};
 $("#ovb").onclick=()=>{$("#ov").style.display="none";$("#cambiar").click();window.scrollTo(0,0)};
 $("#fec").value=hoy();ladoUI("A");ladoUI("B");

@@ -7,7 +7,11 @@ function carpeta_(padre, nombre) {
   var it = padre.getFoldersByName(nombre);
   return it.hasNext() ? it.next() : padre.createFolder(nombre);
 }
+function doGet() { return ContentService.createTextOutput("Servicio activo"); }
 function doPost(e) {
+  try { return guardar_(e); } catch (err) { return ContentService.createTextOutput("error: " + err.message); }
+}
+function guardar_(e) {
   var d = JSON.parse(e.postData.contents);
   var raiz = DriveApp.getFoldersByName(CARPETA_RAIZ);
   raiz = raiz.hasNext() ? raiz.next() : DriveApp.createFolder(CARPETA_RAIZ);
