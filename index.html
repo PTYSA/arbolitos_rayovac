@@ -20,6 +20,7 @@ input:focus,textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
 .btn{flex:1;padding:13px;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
 .ok{background:#1e9e4a;color:#fff}.sec{background:#fff;color:var(--az);border:2px solid var(--az)}
 .lado h3{margin:0 0 8px;color:var(--az);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid .vacio{grid-column:1/-1;aspect-ratio:4/1.6;background:#eef0f4;border:2px dashed var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#7a8396;font-size:14px}.th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:2px solid #1e9e4a}.th img{width:100%;height:100%;object-fit:cover}.th button{position:absolute;top:2px;right:2px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .lado .prev{width:100%;aspect-ratio:4/3;background:#eef0f4;border:2px dashed var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#7a8396;font-size:14px;overflow:hidden}
 .lado .prev img{width:100%;height:100%;object-fit:cover}
 .lado .acc{display:flex;gap:8px;margin-top:8px}
@@ -54,6 +55,7 @@ input:focus,textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
   <div class="card"><label for="fec">Fecha del relevamiento</label><input id="fec" type="date"></div>
   <div class="card lado" id="ladoA"></div>
   <div class="card lado" id="ladoB"></div>
+  <div class="card lado" id="ladoX"></div>
   <div class="card"><label for="com">Comentarios (opcional)</label><textarea id="com" rows="3" placeholder="Ej: arbolito incompleto, falta producto, otra observación..."></textarea></div>
   <button class="send" id="send">Enviar fotos</button>
 </div>
@@ -65,9 +67,9 @@ input:focus,textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
 const $=s=>document.querySelector(s);
 const hoy=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/Asuncion"});
 const CAMPOS=[["cod","Código"],["nombre","Punto de venta"],["razon","Razón social"],["zona","Ciudad"],["supervisor","Supervisor"],["coordinador","Coordinador"],["direccion","Dirección"]];
-const fotos={A:null,B:null};let cli=null,confirmado=false;
+const fotos={A:[],B:[],X:[]};let cli=null,confirmado=false;
 const LS="arbolitos_estado_v1";
-function guardar(){try{localStorage.setItem(LS,JSON.stringify({rep:$("#rep").value,cod:$("#cod").value,conf:confirmado,fec:$("#fec").value,com:$("#com").value,fotos}))}catch(e){try{localStorage.setItem(LS,JSON.stringify({rep:$("#rep").value,cod:$("#cod").value,conf:confirmado,fec:$("#fec").value,com:$("#com").value,fotos:{A:null,B:null}}))}catch(_){}}}
+function guardar(){const o={rep:$("#rep").value,cod:$("#cod").value,conf:confirmado,fec:$("#fec").value,com:$("#com").value};try{localStorage.setItem(LS,JSON.stringify({...o,fotos}))}catch(e){try{localStorage.setItem(LS,JSON.stringify({...o,fotos:{A:[],B:[],X:[]}}))}catch(_){}}}
 function limpiarGuardado(){try{localStorage.removeItem(LS)}catch(e){}}
 const norm=v=>String(v).trim().toLowerCase();
 function buscar(){const v=norm($("#cod").value);return v?CLIENTES.find(c=>norm(c.cod)===v):null}
@@ -81,33 +83,38 @@ $("#cod").addEventListener("input",()=>{
 $("#cambiar").onclick=()=>{limpiarGuardado();$("#cod").value="";$("#cod").dispatchEvent(new Event("input"));$("#cod").focus()};
 $("#conf").onclick=()=>{confirmado=true;guardar();$("#datos").style.display="none";
  $("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block";window.scrollTo({top:$("#paso2").offsetTop-60,behavior:"smooth"})};
+const TIT={A:"Lado A",B:"Lado B",X:"Otras fotos (opcional)"};
 function ladoUI(l){const el=$("#lado"+l);
- el.innerHTML=`<h3>Lado ${l}</h3><div class="prev" id="pv${l}">Sin foto</div>
- <div class="acc"><label>Sacar foto<input type="file" accept="image/*" capture="environment" data-l="${l}"></label><label>Galería<input type="file" accept="image/*" data-l="${l}"></label></div>`;
- el.querySelectorAll("input").forEach(i=>{i.onclick=guardar;i.onchange=ev=>cargar(l,ev.target.files[0])});if(fotos[l]){$("#pv"+l).innerHTML=`<img src="${fotos[l]}" alt="Lado ${l}">`;el.classList.add("listo")}}
+ el.innerHTML=`<h3>${TIT[l]}${l!=="X"?' <small style="font-weight:400;color:#5b6577">(mínimo 1 foto)</small>':""}</h3><div class="grid" id="pv${l}"></div>
+ <div class="acc"><label>+ Sacar foto<input type="file" accept="image/*" capture="environment" data-l="${l}"></label><label>+ Galería<input type="file" accept="image/*" multiple data-l="${l}"></label></div>`;
+ el.querySelectorAll("input").forEach(i=>{i.onclick=guardar;i.onchange=async ev=>{const fs=[...ev.target.files];ev.target.value="";for(const f of fs)await cargar(l,f)}});pintar(l)}
+function pintar(l){const g=$("#pv"+l);g.innerHTML=fotos[l].length?"":'<div class="vacio">Sin fotos</div>';
+ fotos[l].forEach((d,i)=>{const w=document.createElement("div");w.className="th";w.innerHTML=`<img src="${d}" alt="${TIT[l]} ${i+1}"><button type="button" aria-label="Quitar foto">×</button>`;
+  w.querySelector("button").onclick=()=>{fotos[l].splice(i,1);pintar(l);guardar()};g.appendChild(w)});
+ $("#lado"+l).classList.toggle("listo",fotos[l].length>0)}
 function comprimir(file,max=1600,q=.8){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};im.onerror=rej;im.src=url})}
 async function cargar(l,file){if(!file)return;
- try{const d=await comprimir(file);fotos[l]=d;$("#pv"+l).innerHTML=`<img src="${d}" alt="Lado ${l}">`;$("#lado"+l).classList.add("listo");guardar()}
+ try{const d=await comprimir(file,1400,.75);fotos[l].push(d);pintar(l);guardar()}
  catch(e){msg("No se pudo leer la foto. Probá de nuevo.","m-er")}}
 function msg(t,c){const m=$("#msg");m.textContent=t;m.className="msg "+c;m.style.display="block"}
 $("#send").onclick=async()=>{
  const rep=$("#rep").value.trim();
  if(!rep)return msg("Poné tu nombre.","m-er");
  if(!cli||!confirmado)return msg("Confirmá los datos del cliente.","m-er");
- if(!fotos.A||!fotos.B)return msg("Faltan fotos: se necesitan Lado A y Lado B.","m-er");
+ if(!fotos.A.length||!fotos.B.length)return msg("Faltan fotos: se necesita al menos una del Lado A y una del Lado B.","m-er");
  const fv=$("#fec").value;if(!fv)return msg("Poné la fecha.","m-er");
  const payload={fecha_iso:fv,fecha:fv.split("-").reverse().join("/"),repositor:rep,cod_cliente:cli.cod,pdv:cli.nombre,zona:cli.zona||"",supervisor:cli.supervisor||"",coordinador:cli.coordinador||"",comentarios:$("#com").value.trim(),
-  fotos:["A","B"].map(l=>({lado:l,data:fotos[l].split(",")[1]}))};
+  fotos:["A","B","X"].flatMap(l=>fotos[l].map((d,i)=>({lado:l,n:i+1,data:d.split(",")[1]})))};
  if(!CONFIG.ENDPOINT)return msg("Falta configurar el envío (ENDPOINT en config.js).","m-er");
  $("#send").disabled=true;$("#send").textContent="Enviando…";
  try{const r=await fetch(CONFIG.ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
   const t=(await r.text()).trim();
   if(t!=="ok")throw new Error(t.slice(0,160)||("HTTP "+r.status));
   $("#ovp").innerHTML="<b>"+cli.nombre+"</b><br>"+payload.fecha+" · "+rep;$("#ov").style.display="flex";
-  fotos.A=fotos.B=null;limpiarGuardado();ladoUI("A");ladoUI("B");$("#com").value="";$("#msg").style.display="none"}
+  fotos.A=[];fotos.B=[];fotos.X=[];limpiarGuardado();["A","B","X"].forEach(ladoUI);$("#com").value="";$("#msg").style.display="none"}
  catch(e){msg("No se pudo enviar: "+(e.message||e)+". Revisá la conexión o el permiso del script.","m-er")}
  $("#send").disabled=false;$("#send").textContent="Enviar fotos"};
 $("#ovb").onclick=()=>{$("#ov").style.display="none";$("#cambiar").click();window.scrollTo(0,0)};
@@ -115,7 +122,7 @@ $("#fec").value=hoy();
 ["#rep","#com","#fec"].forEach(i=>$(i).addEventListener("input",guardar));$("#cod").addEventListener("input",guardar);
 (function(){try{const g=JSON.parse(localStorage.getItem(LS)||"null");if(g){
  $("#rep").value=g.rep||"";$("#com").value=g.com||"";if(g.fec)$("#fec").value=g.fec;
- fotos.A=g.fotos&&g.fotos.A||null;fotos.B=g.fotos&&g.fotos.B||null;
+ ["A","B","X"].forEach(l=>{fotos[l]=Array.isArray(g.fotos&&g.fotos[l])?g.fotos[l]:[]});
  if(g.cod){$("#cod").value=g.cod;$("#cod").dispatchEvent(new Event("input"));if(g.conf&&cli){confirmado=true;$("#datos").style.display="none";$("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block"}}guardar()}}catch(e){}})();
-ladoUI("A");ladoUI("B");
+["A","B","X"].forEach(ladoUI);
 </script></body></html>
