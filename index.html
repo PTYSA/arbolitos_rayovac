@@ -66,6 +66,9 @@ const $=s=>document.querySelector(s);
 const hoy=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/Asuncion"});
 const CAMPOS=[["cod","Código"],["nombre","Punto de venta"],["razon","Razón social"],["zona","Ciudad"],["supervisor","Supervisor"],["coordinador","Coordinador"],["direccion","Dirección"]];
 const fotos={A:null,B:null};let cli=null,confirmado=false;
+const LS="arbolitos_estado_v1";
+function guardar(){try{localStorage.setItem(LS,JSON.stringify({rep:$("#rep").value,cod:$("#cod").value,conf:confirmado,fec:$("#fec").value,com:$("#com").value,fotos}))}catch(e){try{localStorage.setItem(LS,JSON.stringify({rep:$("#rep").value,cod:$("#cod").value,conf:confirmado,fec:$("#fec").value,com:$("#com").value,fotos:{A:null,B:null}}))}catch(_){}}}
+function limpiarGuardado(){try{localStorage.removeItem(LS)}catch(e){}}
 const norm=v=>String(v).trim().toLowerCase();
 function buscar(){const v=norm($("#cod").value);return v?CLIENTES.find(c=>norm(c.cod)===v):null}
 function resetPaso(){confirmado=false;$("#paso2").style.display="none";$("#datos").style.display="none"}
@@ -75,19 +78,19 @@ $("#cod").addEventListener("input",()=>{
   $("#dlist").innerHTML=CAMPOS.filter(([k])=>cli[k]).map(([k,l])=>`<div class="f"><b>${l}</b><span>${cli[k]}</span></div>`).join("");
   $("#datos").style.display="block"}
  else $("#codinfo").textContent=v?"No encontramos ese código. Revisalo.":""});
-$("#cambiar").onclick=()=>{$("#cod").value="";$("#cod").dispatchEvent(new Event("input"));$("#cod").focus()};
-$("#conf").onclick=()=>{confirmado=true;$("#datos").style.display="none";
+$("#cambiar").onclick=()=>{limpiarGuardado();$("#cod").value="";$("#cod").dispatchEvent(new Event("input"));$("#cod").focus()};
+$("#conf").onclick=()=>{confirmado=true;guardar();$("#datos").style.display="none";
  $("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block";window.scrollTo({top:$("#paso2").offsetTop-60,behavior:"smooth"})};
 function ladoUI(l){const el=$("#lado"+l);
  el.innerHTML=`<h3>Lado ${l}</h3><div class="prev" id="pv${l}">Sin foto</div>
  <div class="acc"><label>Sacar foto<input type="file" accept="image/*" capture="environment" data-l="${l}"></label><label>Galería<input type="file" accept="image/*" data-l="${l}"></label></div>`;
- el.querySelectorAll("input").forEach(i=>i.onchange=ev=>cargar(l,ev.target.files[0]))}
+ el.querySelectorAll("input").forEach(i=>{i.onclick=guardar;i.onchange=ev=>cargar(l,ev.target.files[0])});if(fotos[l]){$("#pv"+l).innerHTML=`<img src="${fotos[l]}" alt="Lado ${l}">`;el.classList.add("listo")}}
 function comprimir(file,max=1600,q=.8){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};im.onerror=rej;im.src=url})}
 async function cargar(l,file){if(!file)return;
- try{const d=await comprimir(file);fotos[l]=d;$("#pv"+l).innerHTML=`<img src="${d}" alt="Lado ${l}">`;$("#lado"+l).classList.add("listo")}
+ try{const d=await comprimir(file);fotos[l]=d;$("#pv"+l).innerHTML=`<img src="${d}" alt="Lado ${l}">`;$("#lado"+l).classList.add("listo");guardar()}
  catch(e){msg("No se pudo leer la foto. Probá de nuevo.","m-er")}}
 function msg(t,c){const m=$("#msg");m.textContent=t;m.className="msg "+c;m.style.display="block"}
 $("#send").onclick=async()=>{
@@ -104,9 +107,15 @@ $("#send").onclick=async()=>{
   const t=(await r.text()).trim();
   if(t!=="ok")throw new Error(t.slice(0,160)||("HTTP "+r.status));
   $("#ovp").innerHTML="<b>"+cli.nombre+"</b><br>"+payload.fecha+" · "+rep;$("#ov").style.display="flex";
-  fotos.A=fotos.B=null;ladoUI("A");ladoUI("B");$("#com").value="";$("#msg").style.display="none"}
+  fotos.A=fotos.B=null;limpiarGuardado();ladoUI("A");ladoUI("B");$("#com").value="";$("#msg").style.display="none"}
  catch(e){msg("No se pudo enviar: "+(e.message||e)+". Revisá la conexión o el permiso del script.","m-er")}
  $("#send").disabled=false;$("#send").textContent="Enviar fotos"};
 $("#ovb").onclick=()=>{$("#ov").style.display="none";$("#cambiar").click();window.scrollTo(0,0)};
-$("#fec").value=hoy();ladoUI("A");ladoUI("B");
+$("#fec").value=hoy();
+["#rep","#com","#fec"].forEach(i=>$(i).addEventListener("input",guardar));$("#cod").addEventListener("input",guardar);
+(function(){try{const g=JSON.parse(localStorage.getItem(LS)||"null");if(g){
+ $("#rep").value=g.rep||"";$("#com").value=g.com||"";if(g.fec)$("#fec").value=g.fec;
+ fotos.A=g.fotos&&g.fotos.A||null;fotos.B=g.fotos&&g.fotos.B||null;
+ if(g.cod){$("#cod").value=g.cod;$("#cod").dispatchEvent(new Event("input"));if(g.conf&&cli){confirmado=true;$("#datos").style.display="none";$("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block"}}guardar()}}catch(e){}})();
+ladoUI("A");ladoUI("B");
 </script></body></html>
