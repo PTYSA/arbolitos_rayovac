@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotos arbolito Rayovac</title>
+<style>
+:root{--az:#0a2a6a;--rj:#e4002b;--bl:#0070b8;--gr:#f1f4f9;--bd:#d5dae3}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--gr);color:#1b2330}
+header{background:var(--az);color:#fff;padding:10px 16px;border-bottom:4px solid var(--rj);display:flex;align-items:center;gap:14px}header img{height:44px;display:block}header h1{margin:0;font-size:17px;font-weight:700;line-height:1.2}
+main{max-width:720px;margin:auto;padding:12px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+input,textarea{width:100%;padding:11px;font-size:16px;border:1px solid var(--bd);border-radius:8px;font-family:inherit}
+input:focus,textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
+.sub{font-size:12px;color:#5b6577;margin-top:4px}
+.datos{display:none;margin-top:10px;border:2px solid var(--az);border-radius:10px;padding:10px;background:#f6f9ff}
+.datos h3{margin:0 0 6px;color:var(--az);font-size:16px}
+.datos .f{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #e3e8f2;font-size:14px}
+.datos .f:last-of-type{border:0}.datos .f b{color:#444;font-weight:600}.datos .f span{text-align:right}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;padding:13px;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+.ok{background:#1e9e4a;color:#fff}.sec{background:#fff;color:var(--az);border:2px solid var(--az)}
+.lado h3{margin:0 0 8px;color:var(--az);font-size:16px}
+.lado .prev{width:100%;aspect-ratio:4/3;background:#eef0f4;border:2px dashed var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#7a8396;font-size:14px;overflow:hidden}
+.lado .prev img{width:100%;height:100%;object-fit:cover}
+.lado .acc{display:flex;gap:8px;margin-top:8px}
+.lado .acc label{flex:1;margin:0;text-align:center;padding:11px 4px;border:2px solid var(--az);color:var(--az);border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+.lado .acc input{display:none}
+.lado.listo .prev{border:2px solid #1e9e4a}
+.send{width:100%;padding:14px;background:var(--rj);color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer}
+.send:disabled{opacity:.6}
+.msg{padding:10px;border-radius:8px;margin-top:10px;display:none;font-size:14px}
+.m-ok{background:#e3f6e9;color:#146c33}.m-er{background:#fde6e8;color:#9b1020}
+.ov{position:fixed;inset:0;background:rgba(10,42,106,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+.ov .bx{background:#fff;border-radius:14px;padding:26px 20px;max-width:340px;width:100%;text-align:center;border-top:6px solid var(--rj)}
+.ov .ck{font-size:54px;line-height:1;color:#1a9b3c}.ov h2{margin:8px 0 6px;color:var(--az);font-size:20px}.ov p{margin:4px 0;font-size:14px;color:#333}
+.ov button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--rj);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+#paso2{display:none}
+</style></head><body>
+<header><img src="logo.png" alt="Rayovac"><h1>Fotos del arbolito<br><small style="font-weight:400;font-size:12px">Lado A y Lado B por punto de venta</small></h1></header>
+<main>
+<div class="card">
+  <label for="rep">Nombre del repositor</label>
+  <input id="rep" placeholder="Tu nombre" autocomplete="name">
+  <label for="cod">Código del cliente</label>
+  <input id="cod" inputmode="numeric" placeholder="Ej: 14303" autocomplete="off">
+  <div class="sub" id="codinfo"></div>
+  <div class="datos" id="datos">
+    <h3>Confirmá los datos del cliente</h3>
+    <div id="dlist"></div>
+    <div class="btns"><button class="btn sec" id="cambiar">Cambiar</button><button class="btn ok" id="conf">Confirmar datos</button></div>
+  </div>
+</div>
+<div id="paso2">
+  <div class="card"><label for="fec">Fecha del relevamiento</label><input id="fec" type="date"></div>
+  <div class="card lado" id="ladoA"></div>
+  <div class="card lado" id="ladoB"></div>
+  <div class="card"><label for="com">Comentarios (opcional)</label><textarea id="com" rows="3" placeholder="Ej: arbolito incompleto, falta producto, otra observación..."></textarea></div>
+  <button class="send" id="send">Enviar fotos</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="ov" id="ov"><div class="bx"><div class="ck">✓</div><h2>¡Fotos enviadas!</h2><p id="ovp"></p><button id="ovb">Aceptar</button></div></div>
+</main>
+<script src="clientes.js"></script><script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const hoy=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/Asuncion"});
+const CAMPOS=[["cod","Código"],["nombre","Punto de venta"],["razon","Razón social"],["zona","Ciudad"],["supervisor","Supervisor"],["coordinador","Coordinador"],["direccion","Dirección"]];
+const fotos={A:null,B:null};let cli=null,confirmado=false;
+const norm=v=>String(v).trim().toLowerCase();
+function buscar(){const v=norm($("#cod").value);return v?CLIENTES.find(c=>norm(c.cod)===v):null}
+function resetPaso(){confirmado=false;$("#paso2").style.display="none";$("#datos").style.display="none"}
+$("#cod").addEventListener("input",()=>{
+ resetPaso();cli=buscar();const v=$("#cod").value.trim();
+ if(cli){$("#codinfo").textContent="";
+  $("#dlist").innerHTML=CAMPOS.filter(([k])=>cli[k]).map(([k,l])=>`<div class="f"><b>${l}</b><span>${cli[k]}</span></div>`).join("");
+  $("#datos").style.display="block"}
+ else $("#codinfo").textContent=v?"No encontramos ese código. Revisalo.":""});
+$("#cambiar").onclick=()=>{$("#cod").value="";$("#cod").dispatchEvent(new Event("input"));$("#cod").focus()};
+$("#conf").onclick=()=>{confirmado=true;$("#datos").style.display="none";
+ $("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block";window.scrollTo({top:$("#paso2").offsetTop-60,behavior:"smooth"})};
+function ladoUI(l){const el=$("#lado"+l);
+ el.innerHTML=`<h3>Lado ${l}</h3><div class="prev" id="pv${l}">Sin foto</div>
+ <div class="acc"><label>Sacar foto<input type="file" accept="image/*" capture="environment" data-l="${l}"></label><label>Galería<input type="file" accept="image/*" data-l="${l}"></label></div>`;
+ el.querySelectorAll("input").forEach(i=>i.onchange=ev=>cargar(l,ev.target.files[0]))}
+function comprimir(file,max=1600,q=.8){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};im.onerror=rej;im.src=url})}
+async function cargar(l,file){if(!file)return;
+ try{const d=await comprimir(file);fotos[l]=d;$("#pv"+l).innerHTML=`<img src="${d}" alt="Lado ${l}">`;$("#lado"+l).classList.add("listo")}
+ catch(e){msg("No se pudo leer la foto. Probá de nuevo.","m-er")}}
+function msg(t,c){const m=$("#msg");m.textContent=t;m.className="msg "+c;m.style.display="block"}
+$("#send").onclick=async()=>{
+ const rep=$("#rep").value.trim();
+ if(!rep)return msg("Poné tu nombre.","m-er");
+ if(!cli||!confirmado)return msg("Confirmá los datos del cliente.","m-er");
+ if(!fotos.A||!fotos.B)return msg("Faltan fotos: se necesitan Lado A y Lado B.","m-er");
+ const fv=$("#fec").value;if(!fv)return msg("Poné la fecha.","m-er");
+ const payload={fecha_iso:fv,fecha:fv.split("-").reverse().join("/"),repositor:rep,cod_cliente:cli.cod,pdv:cli.nombre,zona:cli.zona||"",supervisor:cli.supervisor||"",coordinador:cli.coordinador||"",comentarios:$("#com").value.trim(),
+  fotos:["A","B"].map(l=>({lado:l,data:fotos[l].split(",")[1]}))};
+ if(!CONFIG.ENDPOINT)return msg("Falta configurar el envío (ENDPOINT en config.js).","m-er");
+ $("#send").disabled=true;$("#send").textContent="Enviando…";
+ try{await fetch(CONFIG.ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+  $("#ovp").innerHTML="<b>"+cli.nombre+"</b><br>"+payload.fecha+" · "+rep;$("#ov").style.display="flex";
+  fotos.A=fotos.B=null;ladoUI("A");ladoUI("B");$("#com").value="";$("#msg").style.display="none"}
+ catch(e){msg("No se pudo enviar. Revisá la conexión e intentá de nuevo.","m-er")}
+ $("#send").disabled=false;$("#send").textContent="Enviar fotos"};
+$("#ovb").onclick=()=>{$("#ov").style.display="none";$("#cambiar").click();window.scrollTo(0,0)};
+$("#fec").value=hoy();ladoUI("A");ladoUI("B");
+</script></body></html>

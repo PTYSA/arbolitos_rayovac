@@ -1,0 +1,28 @@
+// Clientes con ARBOLITO = SI (fuente: Maestro de Clientes, 16/12/2026). Campos: cod, nombre, razon, zona, supervisor, coordinador, direccion
+window.CLIENTES = [
+{"cod": "13854", "nombre": "COOPERATIVA CHORTITZER LTDA.", "razon": "COOPERATIVA CHORTITZER LTDA.", "zona": "Loma Plata", "supervisor": "Fatima Silva", "coordinador": "Blas Gonzalez", "direccion": "Avda.Artigas 2006 - Loma Plata"},
+{"cod": "23574", "nombre": "DAVIDA S.A (MAXI CENTRAL)", "razon": "DAVIDA S.A", "zona": "Pedro Juan Caballero", "supervisor": "Christian Martinez", "coordinador": "Blas Gonzalez", "direccion": "Avda Internacional 296 C/R.5Ta"},
+{"cod": "23415", "nombre": "DAVIDA S.A (SM MAXI I)", "razon": "DAVIDA S.A", "zona": "Pedro Juan Caballero", "supervisor": "Christian Martinez", "coordinador": "Blas Gonzalez", "direccion": "Avda Julia Cueto De Estigarribia"},
+{"cod": "14338", "nombre": "RETAIL S.A. (ACCESO SUR)", "razon": "RETAIL S.A.", "zona": "Villa Elisa", "supervisor": "Jorge Cubas", "coordinador": "Mirtha Orrego", "direccion": "Acceso Sur Y E. R. Fernandez"},
+{"cod": "14259", "nombre": "RETAIL S.A. (CAAGUAZU)", "razon": "RETAIL S.A.", "zona": "Caaguazu", "supervisor": "Daniel Gomez", "coordinador": "Blas Gonzalez", "direccion": "Roberto L. Petti E/P.J.Caballe"},
+{"cod": "14317", "nombre": "RETAIL S.A. (CAPIATA RUTA 2)", "razon": "RETAIL S.A.", "zona": "Capiata", "supervisor": "Derlis Martinez", "coordinador": "Mirtha Orrego", "direccion": "Ruta 2 Mcal.Est. E/Cnel.Toledo"},
+{"cod": "14318", "nombre": "RETAIL S.A. (CNEL. OVIEDO)", "razon": "RETAIL S.A.", "zona": "Coronel Oviedo", "supervisor": "Daniel Gomez", "coordinador": "Blas Gonzalez", "direccion": "Ruta Iii Y Alicia Eliza Lynch"},
+{"cod": "19653", "nombre": "RETAIL S.A. (GUARAMBARE)", "razon": "RETAIL S.A.", "zona": "Guarambare", "supervisor": "Derlis Martinez", "coordinador": "Mirtha Orrego", "direccion": "Acceso Sur Y Ruta Guarambare Y Villeta"},
+{"cod": "14287", "nombre": "RETAIL S.A. (HERNANDARIAS)", "razon": "RETAIL S.A.", "zona": "Hernandarias", "supervisor": "Estela Servian", "coordinador": "Blas Gonzalez", "direccion": "Avda. Supercarretera E/Pilar"},
+{"cod": "14269", "nombre": "RETAIL S.A. (LIMPIO)", "razon": "RETAIL S.A.", "zona": "Limpio", "supervisor": "Ovidio Vera", "coordinador": "Mirtha Orrego", "direccion": "Calle San Jose Ruta Limpio-Luq"},
+{"cod": "14305", "nombre": "RETAIL S.A. (MALL EXCELSIOR)", "razon": "RETAIL S.A.", "zona": "Asuncion", "supervisor": "Jorge Cubas", "coordinador": "Mirtha Orrego", "direccion": "Chile Y Manduvira"},
+{"cod": "14263", "nombre": "RETAIL S.A. (PEDRO JUAN CABALLERO)", "razon": "RETAIL S.A.", "zona": "Pedro Juan Caballero", "supervisor": "Christian Martinez", "coordinador": "Blas Gonzalez", "direccion": "Tte. Herrero Bueno C/ Iturbe"},
+{"cod": "14336", "nombre": "RETAIL S.A. (RCA. ARGENTINA)", "razon": "RETAIL S.A.", "zona": "Asuncion", "supervisor": "Jorge Cubas", "coordinador": "Mirtha Orrego", "direccion": "Republica Argentina Y Pilar"},
+{"cod": "14306", "nombre": "RETAIL S.A. (SAN LORENZO)", "razon": "RETAIL S.A.", "zona": "San Lorenzo", "supervisor": "Ovidio Vera", "coordinador": "Mirtha Orrego", "direccion": "Julia M.Cueto C/Av.Del Agron."},
+{"cod": "14330", "nombre": "RETAIL S.A. (STOCK CALLE I)", "razon": "RETAIL S.A.", "zona": "San Lorenzo", "supervisor": "Ovidio Vera", "coordinador": "Mirtha Orrego", "direccion": "Campo Via E/ Martin P. Y Teros"},
+{"cod": "14331", "nombre": "RETAIL S.A. (STOCK DEFENSORES)", "razon": "RETAIL S.A.", "zona": "Asuncion", "supervisor": "Jorge Cubas", "coordinador": "Mirtha Orrego", "direccion": "Avda. Def. Del Chaco Y Las Lla"},
+{"cod": "14270", "nombre": "RETAIL S.A. (STOCK J. A. SALDIVAR)", "razon": "RETAIL S.A.", "zona": "Julian Augusto Saldivar", "supervisor": "Derlis Martinez", "coordinador": "Mirtha Orrego", "direccion": "Ruta 1 Km Mcal. Francisco"},
+{"cod": "19117", "nombre": "RETAIL S.A. (STOCK J.A. SALDIVAR 2)", "razon": "RETAIL S.A.", "zona": "Julian Augusto Saldivar", "supervisor": "Derlis Martinez", "coordinador": "Mirtha Orrego", "direccion": "Km 26 De La Ruta1 Mcal Francisco Solano Lopez Es"},
+{"cod": "22585", "nombre": "RETAIL S.A. (STOCK KM 8 ACARAY)", "razon": "RETAIL S.A.", "zona": "Ciudad Del Este", "supervisor": "Estela Servian", "coordinador": "Blas Gonzalez", "direccion": "Avda. Republica De Colombia  Km 8 Acaray"},
+{"cod": "19767", "nombre": "RETAIL S.A. (STOCK ORTIZ GUERRERO)", "razon": "RETAIL S.A.", "zona": "San Lorenzo", "supervisor": "Derlis Martinez", "coordinador": "Mirtha Orrego", "direccion": "Manuel Ortiz Guerrero C/ Campo Jordan"},
+{"cod": "14297", "nombre": "RETAIL S.A. (STOCK SAN IGNACIO)", "razon": "RETAIL S.A.", "zona": "San Ignacio", "supervisor": "Victor Romero", "coordinador": "Blas Gonzalez", "direccion": "Ruta 1 Esq Mcal Lopez"},
+{"cod": "14261", "nombre": "RETAIL S.A. (STOCK YPANE)", "razon": "RETAIL S.A.", "zona": "Ypane", "supervisor": "Derlis Martinez", "coordinador": "Mirtha Orrego", "direccion": "Av. Bernardino Caballero E/25"},
+{"cod": "14298", "nombre": "RETAIL S.A. (UNICOMPRAS)", "razon": "RETAIL S.A.", "zona": "Asuncion", "supervisor": "Jorge Cubas", "coordinador": "Mirtha Orrego", "direccion": "Eusebio Ayala Y Kubitschek"},
+{"cod": "28853", "nombre": "VENTURIO S.A PJC", "razon": "VENTURIO S.A", "zona": "Pedro Juan Caballero", "supervisor": "Christian Martinez", "coordinador": "Blas Gonzalez", "direccion": "Ruta V Y Callejon Internac."},
+{"cod": "28867", "nombre": "VENTURIO SA CDE", "razon": "VENTURIO SA", "zona": "Ciudad Del Este", "supervisor": "Lucas Insauralde", "coordinador": "Blas Gonzalez", "direccion": "Avda Luis Maria Argana Casi Mon Cedzich"}
+];
