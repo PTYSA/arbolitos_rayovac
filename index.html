@@ -36,8 +36,17 @@ input:focus,textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
 .ov .ck{font-size:54px;line-height:1;color:#1a9b3c}.ov h2{margin:8px 0 6px;color:var(--az);font-size:20px}.ov p{margin:4px 0;font-size:14px;color:#333}
 .ov button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--rj);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 #paso2{display:none}
+.ctl{margin-top:12px;border-top:1px solid #e3e8f2;padding-top:10px}
+.ctl h4{margin:0 0 6px;color:var(--az);font-size:15px}
+.ctl .q{margin:8px 0}.ctl .q>div:first-child{font-size:14px;font-weight:600;margin-bottom:6px}
+.opc{display:flex;gap:8px}.opc button{flex:1;padding:10px 4px;border:2px solid var(--bd);background:#fff;border-radius:10px;font-size:15px;font-weight:700;color:#1b2330;cursor:pointer}
+.opc button.si{border-color:#1e9e4a;background:#e3f6e9;color:#146c33}.opc button.no{border-color:var(--rj);background:#fde6e8;color:#9b1020}
+.ctl .det{margin-top:6px}.ctl .pend{font-size:13px;background:#fff6e0;border:1px solid #f0d48a;border-radius:8px;padding:8px;color:#6b5200}
+.verpl{background:none;border:0;color:var(--bl);font-weight:700;font-size:13px;padding:0;cursor:pointer;text-decoration:underline}
+.ovp{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:12px;flex-direction:column;gap:10px}
+.ovp img{max-width:100%;max-height:80vh;background:#fff;border-radius:8px}.ovp p{color:#fff;margin:0;font-size:14px}.ovp button{padding:11px 22px;border:0;border-radius:10px;background:#fff;color:var(--az);font-weight:700;font-size:15px}
 </style></head><body>
-<header><img src="logo.png" alt="Rayovac"><h1>Fotos del arbolito<br><small style="font-weight:400;font-size:12px">Lado A y Lado B por punto de venta</small></h1></header>
+<header><img src="logo.png" alt="Rayovac"><h1>Fotos del arbolito<br><small style="font-weight:400;font-size:12px">Lado A y Lado B por punto de venta, con autocontrol</small></h1></header>
 <main>
 <div class="card">
   <label for="rep">Nombre del repositor</label>
@@ -60,6 +69,7 @@ input:focus,textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
   <button class="send" id="send">Enviar fotos</button>
 </div>
 <div class="msg" id="msg"></div>
+<div class="ovp" id="ovpl"><p id="ovplt"></p><img id="ovpli" alt="Planograma"><button id="ovplb" type="button">Cerrar</button></div>
 <div class="ov" id="ov"><div class="bx"><div class="ck">✓</div><h2>¡Fotos enviadas!</h2><p id="ovp"></p><button id="ovb">Aceptar</button></div></div>
 </main>
 <script src="clientes.js"></script><script src="config.js"></script>
@@ -68,30 +78,61 @@ const $=s=>document.querySelector(s);
 const hoy=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/Asuncion"});
 const CAMPOS=[["cod","Código"],["nombre","Punto de venta"],["razon","Razón social"],["zona","Ciudad"],["supervisor","Supervisor"],["coordinador","Coordinador"],["direccion","Dirección"]];
 const fotos={A:[],B:[],X:[]};let cli=null,confirmado=false;
+const ctlVacio=()=>({A:{},B:{}});let ctl=ctlVacio();
 const LS="arbolitos_estado_v1";
-function guardar(){const o={rep:$("#rep").value,cod:$("#cod").value,conf:confirmado,fec:$("#fec").value,com:$("#com").value};try{localStorage.setItem(LS,JSON.stringify({...o,fotos}))}catch(e){try{localStorage.setItem(LS,JSON.stringify({...o,fotos:{A:[],B:[],X:[]}}))}catch(_){}}}
+function guardar(){const o={rep:$("#rep").value,cod:$("#cod").value,conf:confirmado,fec:$("#fec").value,com:$("#com").value};try{localStorage.setItem(LS,JSON.stringify({...o,ctl,fotos}))}catch(e){try{localStorage.setItem(LS,JSON.stringify({...o,ctl,fotos:{A:[],B:[],X:[]}}))}catch(_){}}}
 function limpiarGuardado(){try{localStorage.removeItem(LS)}catch(e){}}
 const norm=v=>String(v).trim().toLowerCase();
 function buscar(){const v=norm($("#cod").value);return v?CLIENTES.find(c=>norm(c.cod)===v):null}
 function resetPaso(){confirmado=false;$("#paso2").style.display="none";$("#datos").style.display="none"}
 $("#cod").addEventListener("input",()=>{
- resetPaso();cli=buscar();const v=$("#cod").value.trim();
+ resetPaso();ctl=ctlVacio();cli=buscar();const v=$("#cod").value.trim();
  if(cli){$("#codinfo").textContent="";
   $("#dlist").innerHTML=CAMPOS.filter(([k])=>cli[k]).map(([k,l])=>`<div class="f"><b>${l}</b><span>${cli[k]}</span></div>`).join("");
   $("#datos").style.display="block"}
  else $("#codinfo").textContent=v?"No encontramos ese código. Revisalo.":""});
-$("#cambiar").onclick=()=>{limpiarGuardado();$("#cod").value="";$("#cod").dispatchEvent(new Event("input"));$("#cod").focus()};
+$("#cambiar").onclick=()=>{limpiarGuardado();ctl=ctlVacio();$("#cod").value="";$("#cod").dispatchEvent(new Event("input"));$("#cod").focus()};
 $("#conf").onclick=()=>{confirmado=true;guardar();$("#datos").style.display="none";
- $("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block";window.scrollTo({top:$("#paso2").offsetTop-60,behavior:"smooth"})};
+ $("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block";["A","B"].forEach(ctlUI);window.scrollTo({top:$("#paso2").offsetTop-60,behavior:"smooth"})};
 const TIT={A:"Lado A",B:"Lado B",X:"Otras fotos (opcional)"};
 function ladoUI(l){const el=$("#lado"+l);
  el.innerHTML=`<h3>${TIT[l]}${l!=="X"?' <small style="font-weight:400;color:#5b6577">(mínimo 1 foto)</small>':""}</h3><div class="grid" id="pv${l}"></div>
- <div class="acc"><label>+ Sacar foto<input type="file" accept="image/*" capture="environment" data-l="${l}"></label><label>+ Galería<input type="file" accept="image/*" multiple data-l="${l}"></label></div>`;
- el.querySelectorAll("input").forEach(i=>{i.onclick=guardar;i.onchange=async ev=>{const fs=[...ev.target.files];ev.target.value="";for(const f of fs)await cargar(l,f)}});pintar(l)}
+ <div class="acc"><label>+ Sacar foto<input type="file" accept="image/*" capture="environment" data-l="${l}"></label><label>+ Galería<input type="file" accept="image/*" multiple data-l="${l}"></label></div>${l!=="X"?`<div class="ctl" id="ctl${l}"></div>`:""}`;
+ el.querySelectorAll(".acc input").forEach(i=>{i.onclick=guardar;i.onchange=async ev=>{const fs=[...ev.target.files];ev.target.value="";for(const f of fs)await cargar(l,f)}});pintar(l);if(l!=="X")ctlUI(l)}
 function pintar(l){const g=$("#pv"+l);g.innerHTML=fotos[l].length?"":'<div class="vacio">Sin fotos</div>';
  fotos[l].forEach((d,i)=>{const w=document.createElement("div");w.className="th";w.innerHTML=`<img src="${d}" alt="${TIT[l]} ${i+1}"><button type="button" aria-label="Quitar foto">×</button>`;
   w.querySelector("button").onclick=()=>{fotos[l].splice(i,1);pintar(l);guardar()};g.appendChild(w)});
  $("#lado"+l).classList.toggle("listo",fotos[l].length>0)}
+// ---- Autocontrol del repositor (por lado) ----
+const PREG=[["carga","¿La carga está completa?","si"],["ganchos","¿Quedaron ganchos vacíos?","no"],["faltan","¿Faltan productos?","no"],["plano","¿Respeta el planograma?","si"]];
+function planoDe(c){const k=c&&c.plano;return k&&CONFIG.PLANOGRAMAS&&CONFIG.PLANOGRAMAS[k]?{k,...CONFIG.PLANOGRAMAS[k]}:null}
+function verPlano(p){$("#ovplt").textContent=p.nombre;const im=$("#ovpli");im.style.display="";im.onerror=()=>{im.style.display="none";$("#ovplt").textContent=p.nombre+": la imagen todavía no está cargada."};im.src=p.img;$("#ovpl").style.display="flex"}
+$("#ovplb").onclick=()=>{$("#ovpl").style.display="none"};
+function ctlUI(l){const el=$("#ctl"+l);if(!el)return;const c=ctl[l],pl=planoDe(cli);
+ const esc=v=>String(v||"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+ el.innerHTML=`<h4>Autocontrol ${TIT[l]}</h4>`+PREG.map(([k,t,bueno])=>{
+  if(k==="plano"&&!pl)return `<div class="q"><div>${t}</div><div class="pend">Este punto de venta todavía no tiene planograma asignado. Respondé las otras preguntas y dejá tu comentario si ves algo raro.</div></div>`;
+  const opc=["SI","NO"].map(v=>{const sel=c[k]===v,cls=sel?((v==="SI")===(bueno==="si")?"si":"no"):"";return `<button type="button" class="${cls}" data-k="${k}" data-v="${v}">${v==="SI"?"Sí":"No"}</button>`}).join("");
+  let extra="";
+  if(k==="ganchos"&&c.ganchos==="SI")extra=`<div class="det"><input type="number" min="1" inputmode="numeric" placeholder="¿Cuántos ganchos vacíos?" data-d="ganchos_n" value="${esc(c.ganchos_n)}"></div>`;
+  if(k==="faltan"&&c.faltan==="SI")extra=`<div class="det"><input placeholder="¿Qué productos faltan?" data-d="faltan_det" value="${esc(c.faltan_det)}"></div>`;
+  if(k==="plano")extra=`<div class="sub">Compará con el <button type="button" class="verpl">${esc(pl.nombre)}</button></div>`;
+  return `<div class="q"><div>${t}</div><div class="opc">${opc}</div>${extra}</div>`}).join("");
+ el.querySelectorAll(".opc button").forEach(b=>b.onclick=()=>{c[b.dataset.k]=b.dataset.v;if(b.dataset.k==="ganchos"&&b.dataset.v==="NO")delete c.ganchos_n;if(b.dataset.k==="faltan"&&b.dataset.v==="NO")delete c.faltan_det;ctlUI(l);guardar()});
+ el.querySelectorAll("[data-d]").forEach(i=>i.oninput=()=>{c[i.dataset.d]=i.value;guardar()});
+ const vb=el.querySelector(".verpl");if(vb)vb.onclick=()=>verPlano(pl)}
+function ctlFalta(){const pl=planoDe(cli);
+ for(const l of ["A","B"]){const c=ctl[l],t=TIT[l];
+  if(!c.carga)return `${t}: falta responder si la carga está completa.`;
+  if(!c.ganchos)return `${t}: falta responder si quedaron ganchos vacíos.`;
+  if(c.ganchos==="SI"&&!(parseInt(c.ganchos_n,10)>0))return `${t}: poné cuántos ganchos quedaron vacíos.`;
+  if(!c.faltan)return `${t}: falta responder si faltan productos.`;
+  if(c.faltan==="SI"&&!String(c.faltan_det||"").trim())return `${t}: escribí qué productos faltan.`;
+  if(pl&&!c.plano)return `${t}: falta responder si respeta el planograma.`}
+ return ""}
+function ctlPayload(){const pl=planoDe(cli),o={};
+ ["A","B"].forEach(l=>{const c=ctl[l];o[l]={carga_completa:c.carga,ganchos_vacios:c.ganchos,ganchos_cant:c.ganchos==="SI"?String(parseInt(c.ganchos_n,10)):"",
+  faltan_productos:c.faltan,productos_faltantes:c.faltan==="SI"?String(c.faltan_det||"").trim():"",respeta_planograma:pl?c.plano:"SIN PLANOGRAMA"}});return o}
 function comprimir(file,max=1600,q=.8){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
@@ -106,7 +147,8 @@ $("#send").onclick=async()=>{
  if(!cli||!confirmado)return msg("Confirmá los datos del cliente.","m-er");
  if(!fotos.A.length||!fotos.B.length)return msg("Faltan fotos: se necesita al menos una del Lado A y una del Lado B.","m-er");
  const fv=$("#fec").value;if(!fv)return msg("Poné la fecha.","m-er");
- const payload={fecha_iso:fv,fecha:fv.split("-").reverse().join("/"),repositor:rep,cod_cliente:cli.cod,pdv:cli.nombre,zona:cli.zona||"",supervisor:cli.supervisor||"",coordinador:cli.coordinador||"",comentarios:$("#com").value.trim(),
+ const fc=ctlFalta();if(fc)return msg("Autocontrol incompleto. "+fc,"m-er");
+ const payload={fecha_iso:fv,fecha:fv.split("-").reverse().join("/"),repositor:rep,cod_cliente:cli.cod,pdv:cli.nombre,zona:cli.zona||"",supervisor:cli.supervisor||"",coordinador:cli.coordinador||"",comentarios:$("#com").value.trim(),planograma:planoDe(cli)?planoDe(cli).nombre:"SIN PLANOGRAMA",control:ctlPayload(),
   fotos:["A","B","X"].flatMap(l=>fotos[l].map((d,i)=>({lado:l,n:i+1,data:d.split(",")[1]})))};
  if(!CONFIG.ENDPOINT)return msg("Falta configurar el envío (ENDPOINT en config.js).","m-er");
  $("#send").disabled=true;$("#send").textContent="Enviando…";
@@ -114,7 +156,7 @@ $("#send").onclick=async()=>{
   const t=(await r.text()).trim();
   if(t!=="ok")throw new Error(t.slice(0,160)||("HTTP "+r.status));
   $("#ovp").innerHTML="<b>"+cli.nombre+"</b><br>"+payload.fecha+" · "+rep;$("#ov").style.display="flex";
-  fotos.A=[];fotos.B=[];fotos.X=[];limpiarGuardado();["A","B","X"].forEach(ladoUI);$("#com").value="";$("#msg").style.display="none"}
+  fotos.A=[];fotos.B=[];fotos.X=[];ctl=ctlVacio();limpiarGuardado();["A","B","X"].forEach(ladoUI);$("#com").value="";$("#msg").style.display="none"}
  catch(e){msg("No se pudo enviar: "+(e.message||e)+". Revisá la conexión o el permiso del script.","m-er")}
  $("#send").disabled=false;$("#send").textContent="Enviar fotos"};
 $("#ovb").onclick=()=>{$("#ov").style.display="none";$("#cambiar").click();window.scrollTo(0,0)};
@@ -123,6 +165,6 @@ $("#fec").value=hoy();
 (function(){try{const g=JSON.parse(localStorage.getItem(LS)||"null");if(g){
  $("#rep").value=g.rep||"";$("#com").value=g.com||"";if(g.fec)$("#fec").value=g.fec;
  ["A","B","X"].forEach(l=>{fotos[l]=Array.isArray(g.fotos&&g.fotos[l])?g.fotos[l]:[]});
- if(g.cod){$("#cod").value=g.cod;$("#cod").dispatchEvent(new Event("input"));if(g.conf&&cli){confirmado=true;$("#datos").style.display="none";$("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block"}}guardar()}}catch(e){}})();
+ if(g.cod){$("#cod").value=g.cod;$("#cod").dispatchEvent(new Event("input"));if(g.ctl&&g.ctl.A&&g.ctl.B)ctl={A:g.ctl.A,B:g.ctl.B};if(g.conf&&cli){confirmado=true;$("#datos").style.display="none";$("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block"}}guardar()}}catch(e){}})();
 ["A","B","X"].forEach(ladoUI);
 </script></body></html>

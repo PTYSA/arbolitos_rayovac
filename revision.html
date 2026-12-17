@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Revisión arbolito Rayovac</title>
+<style>
+:root{--az:#0a2a6a;--rj:#e4002b;--bl:#0070b8;--gr:#f1f4f9;--bd:#d5dae3;--vd:#1e9e4a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--gr);color:#1b2330}
+header{background:var(--az);color:#fff;padding:10px 16px;border-bottom:4px solid var(--rj);display:flex;align-items:center;gap:14px}header img{height:44px;display:block}header h1{margin:0;font-size:17px;font-weight:700;line-height:1.2}
+main{max-width:1100px;margin:auto;padding:12px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
+input,select,textarea{width:100%;padding:10px;font-size:15px;border:1px solid var(--bd);border-radius:8px;font-family:inherit;background:#fff}
+.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.btn{padding:11px 14px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.b-az{background:var(--az);color:#fff}.b-ok{background:var(--vd);color:#fff}.b-ob{background:#fff;color:var(--rj);border:2px solid var(--rj)}
+.btn:disabled{opacity:.55;cursor:default}
+.msg{padding:10px;border-radius:8px;margin:10px 0;font-size:14px;display:none}.m-ok{background:#e3f6e9;color:#146c33}.m-er{background:#fde6e8;color:#9b1020}
+.env h2{margin:0;font-size:17px;color:var(--az)}.env .meta{font-size:13px;color:#5b6577;margin:4px 0 8px}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;vertical-align:middle;margin-left:6px}
+.e-Pendiente{background:#fff6e0;color:#6b5200}.e-Aprobado{background:#e3f6e9;color:#146c33}.e-Observado{background:#fde6e8;color:#9b1020}
+.lado{border-top:1px solid #e3e8f2;padding-top:10px;margin-top:10px}.lado h3{margin:0 0 8px;font-size:15px;color:var(--az)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.pl,.fs{background:#f6f8fb;border:1px solid #e3e8f2;border-radius:8px;padding:8px}.pl .t,.fs .t{font-size:12px;font-weight:700;color:#5b6577;margin-bottom:6px}
+.pl img{width:100%;border-radius:6px;cursor:zoom-in;background:#fff}.pl .sin{font-size:13px;color:#6b5200;background:#fff6e0;border-radius:6px;padding:8px}
+.fs .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.ph{aspect-ratio:1;background:#e7ebf2;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;color:#7a8396;cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ac{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ac span{font-size:13px;padding:4px 8px;border-radius:6px;background:#e3f6e9;color:#146c33}.ac span.mal{background:#fde6e8;color:#9b1020;font-weight:700}.ac span.nd{background:#eef0f4;color:#5b6577}
+.com{font-size:14px;background:#f6f9ff;border-left:3px solid var(--bl);padding:8px;margin-top:10px;border-radius:4px;white-space:pre-wrap}
+.rev{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.rev .btn{flex:1;min-width:130px}
+.obs{margin-top:8px;display:none}.hecho{font-size:13px;color:#5b6577;margin-top:8px}
+.ia{font-size:13px;background:#f3eefc;color:#4b2d84;border-radius:6px;padding:8px;margin-top:10px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:99;padding:10px;cursor:zoom-out}.zoom img{max-width:100%;max-height:100%}
+.vacio{text-align:center;color:#5b6577;padding:30px}
+</style></head><body>
+<header><img src="logo.png" alt="Rayovac"><h1>Revisión del arbolito<br><small style="font-weight:400;font-size:12px">Fotos frente al planograma · Aprobado / Observado</small></h1></header>
+<main>
+<div class="card">
+  <div class="fil">
+    <div><label for="clave">Clave de supervisor</label><input id="clave" type="password" autocomplete="current-password"></div>
+    <div><label for="revisor">Tu nombre</label><input id="revisor" autocomplete="name"></div>
+    <div><label for="sup">Supervisor</label><select id="sup"><option value="">Todos</option></select></div>
+    <div><label for="est">Estado</label><select id="est"><option>Pendiente</option><option>Observado</option><option>Aprobado</option><option>Todos</option></select></div>
+    <div><button class="btn b-az" id="cargar" style="width:100%">Cargar envíos</button></div>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+<div id="lista"></div>
+<div class="zoom" id="zoom"><img id="zoomi" alt=""></div>
+</main>
+<script src="clientes.js"></script><script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS="arbolitos_revision_v1";
+const PREG=[["carga_completa","Carga completa","SI"],["ganchos_vacios","Ganchos vacíos","NO"],["faltan_productos","Faltan productos","NO"],["respeta_planograma","Respeta planograma","SI"]];
+function msg(t,c){const m=$("#msg");m.textContent=t;m.className="msg "+c;m.style.display=t?"block":"none"}
+function pref(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return{}}}
+function guardarPref(){try{localStorage.setItem(LS,JSON.stringify({clave:$("#clave").value,revisor:$("#revisor").value,sup:$("#sup").value,est:$("#est").value}))}catch(e){}}
+[...new Set(CLIENTES.map(c=>c.supervisor).filter(Boolean))].sort().forEach(s=>{const o=document.createElement("option");o.textContent=s;$("#sup").appendChild(o)});
+(()=>{const p=pref();if(p.clave)$("#clave").value=p.clave;if(p.revisor)$("#revisor").value=p.revisor;if(p.sup!=null)$("#sup").value=p.sup;if(p.est)$("#est").value=p.est})();
+function planoDe(e){const c=CLIENTES.find(x=>String(x.cod)===String(e.cod_cliente));const k=c&&c.plano;
+ return k&&CONFIG.PLANOGRAMAS&&CONFIG.PLANOGRAMAS[k]?CONFIG.PLANOGRAMAS[k]:null}
+// ---- fotos: se piden al script de a pocas, cuando aparecen en pantalla ----
+const cola=[];let activos=0;const MAXC=3;
+function pedirFoto(el){cola.push(el);bombear()}
+function bombear(){while(activos<MAXC&&cola.length){const el=cola.shift();activos++;
+ const u=CONFIG.ENDPOINT+"?accion=foto&id="+encodeURIComponent(el.dataset.id)+"&clave="+encodeURIComponent($("#clave").value);
+ fetch(u).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);el.innerHTML=`<img alt="Foto" src="data:${esc(j.mime)};base64,${j.data}">`})
+  .catch(e=>{el.textContent="No se pudo cargar"}).finally(()=>{activos--;bombear()})}}
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);pedirFoto(en.target)}}),{rootMargin:"300px"});
+function zoom(src){if(!src)return;$("#zoomi").src=src;$("#zoom").style.display="flex"}
+$("#zoom").onclick=()=>{$("#zoom").style.display="none"};
+function ctlHTML(c,pl){return `<div class="ac">`+PREG.map(([k,t,bien])=>{const v=c[k]||"";
+  if(!v||v==="SIN PLANOGRAMA")return `<span class="nd">${t}: ${v?"sin planograma":"sin dato"}</span>`;
+  let det="";if(k==="ganchos_vacios"&&v==="SI"&&c.ganchos_cant)det=` (${esc(c.ganchos_cant)})`;if(k==="faltan_productos"&&v==="SI"&&c.productos_faltantes)det=`: ${esc(c.productos_faltantes)}`;
+  return `<span class="${v===bien?"":"mal"}">${t}: ${v==="SI"?"Sí":"No"}${det}</span>`}).join("")+`</div>`}
+function fotosHTML(ids){return ids.length?`<div class="g">${ids.map(id=>`<div class="ph" data-id="${esc(id)}">Cargando…</div>`).join("")}</div>`:`<div class="sin" style="font-size:13px;color:#9b1020">Sin fotos</div>`}
+function envHTML(e){const pl=planoDe(e);
+ const plH=pl?`<div class="t">${esc(pl.nombre)}</div><img src="${esc(pl.img)}" alt="${esc(pl.nombre)}" onerror="this.outerHTML='<div class=&quot;sin&quot;>Falta subir la imagen del planograma.</div>'">`:`<div class="t">Planograma</div><div class="sin">Este PDV todavía no tiene planograma asignado.</div>`;
+ const lado=l=>`<div class="lado"><h3>Lado ${l}</h3><div class="cmp"><div class="pl">${plH}</div><div class="fs"><div class="t">Fotos del repositor</div>${fotosHTML(e.fotos[l]||[])}</div></div>${ctlHTML(e.control[l]||{},pl)}</div>`;
+ const hecho=e.estado!=="Pendiente"?`<div class="hecho">${esc(e.estado)} por ${esc(e.revisado_por||"—")} el ${esc(e.fecha_revision||"—")}${e.obs_revision?": "+esc(e.obs_revision):""}</div>`:"";
+ return `<div class="card env" data-fila="${e.fila}">
+  <h2>${esc(e.pdv)} <small style="font-weight:400;color:#5b6577">(${esc(e.cod_cliente)})</small><span class="badge e-${esc(e.estado)}">${esc(e.estado)}</span></h2>
+  <div class="meta">Relevado ${esc(e.fecha_relevamiento)} por ${esc(e.repositor)} · ${esc(e.zona)} · Supervisor: ${esc(e.supervisor)}</div>
+  ${lado("A")}${lado("B")}
+  ${(e.fotos.X||[]).length?`<div class="lado"><h3>Otras fotos</h3><div class="fs">${fotosHTML(e.fotos.X)}</div></div>`:""}
+  ${e.comentarios?`<div class="com"><b>Comentario del repositor:</b> ${esc(e.comentarios)}</div>`:""}
+  ${e.ia_sugerencia?`<div class="ia"><b>Prefiltro IA (prueba, no decide):</b> ${esc(e.ia_sugerencia)}</div>`:""}
+  ${hecho}
+  <div class="obs"><label>¿Qué hay que corregir?</label><textarea rows="2" placeholder="Ej: Lado B con ganchos vacíos, reponer AA x4"></textarea></div>
+  <div class="rev"><button class="btn b-ok" data-a="APROBADO">Aprobado</button><button class="btn b-ob" data-a="OBSERVADO">Observado</button></div>
+ </div>`}
+let envios=[];
+function pintar(){const L=$("#lista");
+ if(!envios.length){L.innerHTML=`<div class="card vacio">No hay envíos con ese filtro.</div>`;return}
+ L.innerHTML=envios.map(envHTML).join("");
+ L.querySelectorAll(".ph").forEach(el=>{io.observe(el);el.onclick=()=>{const i=el.querySelector("img");if(i)zoom(i.src)}});
+ L.querySelectorAll(".pl img").forEach(i=>i.onclick=()=>zoom(i.src));
+ L.querySelectorAll(".env").forEach(card=>{const e=envios.find(x=>String(x.fila)===card.dataset.fila);
+  card.querySelectorAll(".rev button").forEach(b=>b.onclick=()=>revisar(card,e,b.dataset.a))})}
+async function cargar(){guardarPref();
+ if(!CONFIG.ENDPOINT)return msg("Falta configurar el ENDPOINT en config.js.","m-er");
+ if(!$("#clave").value)return msg("Poné la clave de supervisor.","m-er");
+ msg("Cargando…","m-ok");$("#cargar").disabled=true;cola.length=0;
+ try{const u=CONFIG.ENDPOINT+"?accion=listar&estado="+encodeURIComponent($("#est").value)+"&supervisor="+encodeURIComponent($("#sup").value)+"&clave="+encodeURIComponent($("#clave").value);
+  const j=await (await fetch(u)).json();if(!j.ok)throw new Error(j.error||"Error");
+  envios=j.envios;pintar();msg(envios.length+" envío(s).","m-ok")}
+ catch(e){msg("No se pudo cargar: "+(e.message||e),"m-er")}
+ $("#cargar").disabled=false}
+async function revisar(card,e,accion){const rev=$("#revisor").value.trim();if(!rev)return msg("Poné tu nombre arriba antes de revisar.","m-er");
+ const ob=card.querySelector(".obs"),ta=ob.querySelector("textarea");
+ if(accion==="OBSERVADO"&&ob.style.display!=="block"){ob.style.display="block";ta.focus();return}
+ if(accion==="OBSERVADO"&&!ta.value.trim()){ta.focus();return msg("Escribí qué hay que corregir.","m-er")}
+ const bs=card.querySelectorAll(".rev button");bs.forEach(b=>b.disabled=true);
+ try{const r=await fetch(CONFIG.ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify({accion:"revisar",clave:$("#clave").value,fila:e.fila,id_envio:e.id_envio,cod_cliente:e.cod_cliente,estado:accion,revisor:rev,obs:accion==="OBSERVADO"?ta.value.trim():""})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"Error");
+  e.estado=j.estado;e.revisado_por=rev;e.fecha_revision="recién";e.obs_revision=accion==="OBSERVADO"?ta.value.trim():"";
+  const b=card.querySelector(".badge");b.className="badge e-"+j.estado;b.textContent=j.estado;ob.style.display="none";
+  let h=card.querySelector(".hecho");if(!h){h=document.createElement("div");h.className="hecho";card.querySelector(".obs").before(h)}
+  h.textContent=`${j.estado} por ${rev}${e.obs_revision?": "+e.obs_revision:""}`;msg(`${e.pdv}: ${j.estado}.`,"m-ok")}
+ catch(err){msg("No se pudo guardar: "+(err.message||err),"m-er")}
+ bs.forEach(b=>b.disabled=false)}
+$("#cargar").onclick=cargar;["#sup","#est"].forEach(s=>$(s).addEventListener("change",guardarPref));
+</script></body></html>
