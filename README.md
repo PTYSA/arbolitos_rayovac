@@ -1,8 +1,8 @@
 # Fotos del arbolito Rayovac
 
-Página web (GitHub Pages) para que los repositores suban las fotos del Lado A y Lado B del arbolito por punto de venta, con un autocontrol de carga y planograma, y una página de revisión para supervisores.
+Página web (GitHub Pages) para que los repositores suban las fotos del lado de pilas y el lado de focos/linternas del arbolito por punto de venta, con un autocontrol de carga y planograma, y una página de revisión para supervisores.
 
-Flujo del repositor: nombre → código del cliente (se completan los datos) → **Confirmar datos** → fotos Lado A, Lado B y otras fotos → **autocontrol por lado** (carga completa, ganchos vacíos y cuántos, productos faltantes elegidos de la lista de ese lado, respeta el planograma, con botón para ver el planograma) → Enviar. No deja enviar sin responder el autocontrol.
+Flujo del repositor: nombre → código del cliente (se completan los datos) → **Confirmar datos** → fotos del lado pilas, lado focos/linternas y otras fotos → **autocontrol por lado** (carga completa, ganchos vacíos y cuántos, productos faltantes elegidos de la lista de ese lado, respeta el planograma, con botón para ver el planograma) → Enviar. No deja enviar sin responder el autocontrol.
 
 ## Configurar
 1. Creá una planilla de Google nueva → Extensiones → Apps Script → pegá `apps-script/Code.gs` (y, si querés probar la IA, `apps-script/PrefiltroIA.gs` como segundo archivo).
@@ -16,7 +16,8 @@ Las fotos quedan en Drive: carpeta "Fotos Arbolito Rayovac" → una subcarpeta p
 
 ## Planogramas
 - En `clientes.js` cada cliente tiene `plano`: `"P1"` (Planograma 1, generales), `"P2"` (Planograma 2, Stock San Lorenzo) o `""` si todavía no tiene asignado (el repositor no ve la pregunta del planograma y se guarda "SIN PLANOGRAMA").
-- Las imágenes están en `planogramas/planograma1.jpg` y `planogramas/planograma2.jpg` (pilas arriba, focos/lint abajo), sacadas del PDF "Planograma Arbolito actualizado" del 16/12/2026.
+- Un lado del arbolito lleva solo pilas y el otro solo focos/linternas (cada uno con su parte A y B en el PDF). En la app, el "Lado pilas" usa las columnas A_ de la hoja y el "Lado focos/linternas" las B_.
+- Las imágenes están en `planogramas/planograma1.jpg` y `planogramas/planograma2.jpg` (pilas arriba, focos/linternas abajo), sacadas del PDF "Planograma Arbolito actualizado" del 16/12/2026.
 - Según ese PDF: Planograma 1 para los 19 Stock de su lista (Terminal = Rca. Argentina, PJ Caballero = Retail S.A. PJC) y Planograma 2 para Stock San Lorenzo (14306).
 - Pendientes de asignar (no figuran en el PDF): Cooperativa Chortitzer, Davida Maxi Central, Davida SM Maxi I, Venturio PJC y Venturio CDE.
 

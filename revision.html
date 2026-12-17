@@ -80,7 +80,7 @@ function ctlHTML(c,pl){return `<div class="ac">`+PREG.map(([k,t,bien])=>{const v
 function fotosHTML(ids){return ids.length?`<div class="g">${ids.map(id=>`<div class="ph" data-id="${esc(id)}">Cargando…</div>`).join("")}</div>`:`<div class="sin" style="font-size:13px;color:#9b1020">Sin fotos</div>`}
 function envHTML(e){const pl=planoDe(e);
  const plH=pl?`<div class="t">${esc(pl.nombre)}</div><img src="${esc(pl.img)}" alt="${esc(pl.nombre)}" onerror="this.outerHTML='<div class=&quot;sin&quot;>Falta subir la imagen del planograma.</div>'">`:`<div class="t">Planograma</div><div class="sin">Este PDV todavía no tiene planograma asignado.</div>`;
- const lado=l=>`<div class="lado"><h3>Lado ${l}</h3><div class="cmp"><div class="pl">${plH}</div><div class="fs"><div class="t">Fotos del repositor</div>${fotosHTML(e.fotos[l]||[])}</div></div>${ctlHTML(e.control[l]||{},pl)}</div>`;
+ const lado=l=>`<div class="lado"><h3>${l==="A"?"Lado pilas":"Lado focos/linternas"}</h3><div class="cmp"><div class="pl">${plH}</div><div class="fs"><div class="t">Fotos del repositor</div>${fotosHTML(e.fotos[l]||[])}</div></div>${ctlHTML(e.control[l]||{},pl)}</div>`;
  const hecho=e.estado!=="Pendiente"?`<div class="hecho">${esc(e.estado)} por ${esc(e.revisado_por||"—")} el ${esc(e.fecha_revision||"—")}${e.obs_revision?": "+esc(e.obs_revision):""}</div>`:"";
  return `<div class="card env" data-fila="${e.fila}">
   <h2>${esc(e.pdv)} <small style="font-weight:400;color:#5b6577">(${esc(e.cod_cliente)})</small><span class="badge e-${esc(e.estado)}">${esc(e.estado)}</span></h2>
@@ -90,7 +90,7 @@ function envHTML(e){const pl=planoDe(e);
   ${e.comentarios?`<div class="com"><b>Comentario del repositor:</b> ${esc(e.comentarios)}</div>`:""}
   ${e.ia_sugerencia?`<div class="ia"><b>Prefiltro IA (prueba, no decide):</b> ${esc(e.ia_sugerencia)}</div>`:""}
   ${hecho}
-  <div class="obs"><label>¿Qué hay que corregir?</label><textarea rows="2" placeholder="Ej: Lado B con ganchos vacíos, reponer AA x4"></textarea></div>
+  <div class="obs"><label>¿Qué hay que corregir?</label><textarea rows="2" placeholder="Ej: lado pilas con ganchos vacíos, reponer AAX4"></textarea></div>
   <div class="rev"><button class="btn b-ok" data-a="APROBADO">Aprobado</button><button class="btn b-ob" data-a="OBSERVADO">Observado</button></div>
  </div>`}
 let envios=[];

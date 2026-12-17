@@ -69,7 +69,7 @@ function guardar_(d) {
   var links = {};
   d.fotos.forEach(function (f) {
     var bytes = Utilities.base64Decode(f.data);
-    var etiqueta = f.lado === "X" ? "Otra" : "Lado" + f.lado;
+    var etiqueta = f.lado === "X" ? "Otra" : (f.lado === "A" ? "Pilas" : "Focos");
     var blob = Utilities.newBlob(bytes, "image/jpeg", d.fecha_iso + "_" + etiqueta + (f.n || 1) + "_" + new Date().getTime() + ".jpg");
     (links[f.lado] = links[f.lado] || []).push(dir.createFile(blob).getUrl());
   });

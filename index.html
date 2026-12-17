@@ -50,7 +50,7 @@ input:focus,textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
 .ovp{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:12px;flex-direction:column;gap:10px}
 .ovp img{max-width:100%;max-height:80vh;background:#fff;border-radius:8px}.ovp p{color:#fff;margin:0;font-size:14px}.ovp button{padding:11px 22px;border:0;border-radius:10px;background:#fff;color:var(--az);font-weight:700;font-size:15px}
 </style></head><body>
-<header><img src="logo.png" alt="Rayovac"><h1>Fotos del arbolito<br><small style="font-weight:400;font-size:12px">Lado A y Lado B por punto de venta, con autocontrol</small></h1></header>
+<header><img src="logo.png" alt="Rayovac"><h1>Fotos del arbolito<br><small style="font-weight:400;font-size:12px">Lado pilas y lado focos/linternas, con autocontrol</small></h1></header>
 <main>
 <div class="card">
   <label for="rep">Nombre del repositor</label>
@@ -98,7 +98,7 @@ $("#cod").addEventListener("input",()=>{
 $("#cambiar").onclick=()=>{limpiarGuardado();ctl=ctlVacio();$("#cod").value="";$("#cod").dispatchEvent(new Event("input"));$("#cod").focus()};
 $("#conf").onclick=()=>{confirmado=true;guardar();$("#datos").style.display="none";
  $("#codinfo").innerHTML=`✓ <b>${cli.nombre}</b> confirmado`;$("#paso2").style.display="block";["A","B"].forEach(ctlUI);window.scrollTo({top:$("#paso2").offsetTop-60,behavior:"smooth"})};
-const TIT={A:"Lado A",B:"Lado B",X:"Otras fotos (opcional)"};
+const TIT={A:"Lado pilas",B:"Lado focos/linternas",X:"Otras fotos (opcional)"};
 function ladoUI(l){const el=$("#lado"+l);
  el.innerHTML=`<h3>${TIT[l]}${l!=="X"?' <small style="font-weight:400;color:#5b6577">(mínimo 1 foto)</small>':""}</h3><div class="grid" id="pv${l}"></div>
  <div class="acc"><label>+ Sacar foto<input type="file" accept="image/*" capture="environment" data-l="${l}"></label><label>+ Galería<input type="file" accept="image/*" multiple data-l="${l}"></label></div>${l!=="X"?`<div class="ctl" id="ctl${l}"></div>`:""}`;
@@ -112,7 +112,7 @@ const PREG=[["carga","¿La carga está completa?","si"],["ganchos","¿Quedaron g
 function planoDe(c){const k=c&&c.plano;return k&&CONFIG.PLANOGRAMAS&&CONFIG.PLANOGRAMAS[k]?{k,...CONFIG.PLANOGRAMAS[k]}:null}
 function verPlano(p){$("#ovplt").textContent=p.nombre;const im=$("#ovpli");im.style.display="";im.onerror=()=>{im.style.display="none";$("#ovplt").textContent=p.nombre+": la imagen todavía no está cargada."};im.src=p.img;$("#ovpl").style.display="flex"}
 $("#ovplb").onclick=()=>{$("#ovpl").style.display="none"};
-function prodsDe(l){const pl=planoDe(cli);return pl&&pl.productos&&pl.productos[l]?pl.productos[l]:(CONFIG.PRODUCTOS_TODOS||{})}
+function prodsDe(l){const pl=planoDe(cli);return pl&&pl.productos&&pl.productos[l]?pl.productos[l]:((CONFIG.PRODUCTOS_TODOS||{})[l]||{})}
 function faltantes(l){const c=ctl[l],todos=Object.values(prodsDe(l)).flat();return (c.faltan_sel||[]).filter(p=>todos.includes(p)).sort((a,b)=>todos.indexOf(a)-todos.indexOf(b))}
 function ctlUI(l){const el=$("#ctl"+l);if(!el)return;const c=ctl[l],pl=planoDe(cli);
  const esc=v=>String(v||"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
@@ -154,7 +154,7 @@ $("#send").onclick=async()=>{
  const rep=$("#rep").value.trim();
  if(!rep)return msg("Poné tu nombre.","m-er");
  if(!cli||!confirmado)return msg("Confirmá los datos del cliente.","m-er");
- if(!fotos.A.length||!fotos.B.length)return msg("Faltan fotos: se necesita al menos una del Lado A y una del Lado B.","m-er");
+ if(!fotos.A.length||!fotos.B.length)return msg("Faltan fotos: se necesita al menos una del lado de pilas y una del lado de focos/linternas.","m-er");
  const fv=$("#fec").value;if(!fv)return msg("Poné la fecha.","m-er");
  const fc=ctlFalta();if(fc)return msg("Autocontrol incompleto. "+fc,"m-er");
  const payload={fecha_iso:fv,fecha:fv.split("-").reverse().join("/"),repositor:rep,cod_cliente:cli.cod,pdv:cli.nombre,zona:cli.zona||"",supervisor:cli.supervisor||"",coordinador:cli.coordinador||"",comentarios:$("#com").value.trim(),planograma:planoDe(cli)?planoDe(cli).nombre:"SIN PLANOGRAMA",control:ctlPayload(),

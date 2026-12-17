@@ -8,6 +8,7 @@
 var IA_MODELO = "claude-opus-5-5";
 var IA_MAX_POR_CORRIDA = 5;
 var IA_FOTOS_POR_LADO = 2;
+var NOMBRE_LADO = { A: "pilas", B: "focos/linternas" };
 var PAGINA_URL = "https://ptysa.github.io/arbolitos_rayovac/";
 var PLANOGRAMA_IMG = { "Planograma 1": "planogramas/planograma1.jpg", "Planograma 2 (Stock San Lorenzo)": "planogramas/planograma2.jpg" };
 
@@ -39,21 +40,21 @@ function analizarEnvio_(key, r, idx, plan) {
   var contenido = [{ type: "text", text: "Planograma de referencia:" }, imgBloque_(planResp.getBlob())];
   ["A", "B"].forEach(function (l) {
     var ids = idsDrive_(r[idx["foto_lado_" + l]]).slice(0, IA_FOTOS_POR_LADO);
-    contenido.push({ type: "text", text: "Fotos del Lado " + l + " (" + ids.length + "):" });
+    contenido.push({ type: "text", text: "Fotos del lado " + NOMBRE_LADO[l] + " (" + ids.length + "):" });
     ids.forEach(function (id) { contenido.push(imgBloque_(DriveApp.getFileById(id).getBlob())); });
-    contenido.push({ type: "text", text: "Autocontrol del repositor, Lado " + l + ": carga completa=" + r[idx[l + "_carga_completa"]] +
+    contenido.push({ type: "text", text: "Autocontrol del repositor, lado " + NOMBRE_LADO[l] + ": carga completa=" + r[idx[l + "_carga_completa"]] +
       ", ganchos vacíos=" + r[idx[l + "_ganchos_vacios"]] + " " + r[idx[l + "_ganchos_cant"]] + ", faltan productos=" + r[idx[l + "_faltan_productos"]] +
       " " + r[idx[l + "_productos_faltantes"]] + ", respeta planograma=" + r[idx[l + "_respeta_planograma"]] });
   });
-  contenido.push({ type: "text", text: "Compará cada lado del exhibidor Rayovac (arbolito) con el planograma. El planograma tiene dos partes, pilas y focos/lint, que se cargan alternadas por cuadrante. " +
+  contenido.push({ type: "text", text: "Compará cada lado del exhibidor Rayovac (arbolito) con el planograma. Un lado del arbolito lleva solo pilas y el otro solo focos/linternas; en el planograma cada lado tiene su parte A y B. " +
     "Fijate si hay ganchos vacíos, productos faltantes o fuera de lugar. Si la foto no deja ver bien algo, decilo. " +
     "Respondé en español, breve. veredicto=REVISAR si ves cualquier problema o duda, OK solo si todo coincide." });
   var cuerpo = {
     model: IA_MODELO, max_tokens: 16000, fallbacks: "default",
     messages: [{ role: "user", content: contenido }],
     output_config: { format: { type: "json_schema", schema: {
-      type: "object", additionalProperties: false, required: ["veredicto", "lado_A", "lado_B", "coincide_con_autocontrol"],
-      properties: { veredicto: { type: "string", enum: ["OK", "REVISAR"] }, lado_A: { type: "string" }, lado_B: { type: "string" },
+      type: "object", additionalProperties: false, required: ["veredicto", "pilas", "focos_linternas", "coincide_con_autocontrol"],
+      properties: { veredicto: { type: "string", enum: ["OK", "REVISAR"] }, pilas: { type: "string" }, focos_linternas: { type: "string" },
         coincide_con_autocontrol: { type: "boolean" } } } } }
   };
   var resp = UrlFetchApp.fetch("https://api.anthropic.com/v1/messages", {
@@ -65,5 +66,5 @@ function analizarEnvio_(key, r, idx, plan) {
   if (j.stop_reason === "refusal") return "Sin análisis (la IA no respondió).";
   var t = (j.content || []).filter(function (b) { return b.type === "text"; }).map(function (b) { return b.text; }).join("");
   var o = JSON.parse(t);
-  return o.veredicto + " · Lado A: " + o.lado_A + " · Lado B: " + o.lado_B + (o.coincide_con_autocontrol ? "" : " · No coincide con el autocontrol del repositor.");
+  return o.veredicto + " · Pilas: " + o.pilas + " · Focos/linternas: " + o.focos_linternas + (o.coincide_con_autocontrol ? "" : " · No coincide con el autocontrol del repositor.");
 }
