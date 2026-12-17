@@ -2,7 +2,7 @@
 
 Página web (GitHub Pages) para que los repositores suban las fotos del Lado A y Lado B del arbolito por punto de venta, con un autocontrol de carga y planograma, y una página de revisión para supervisores.
 
-Flujo del repositor: nombre → código del cliente (se completan los datos) → **Confirmar datos** → fotos Lado A, Lado B y otras fotos → **autocontrol por lado** (carga completa, ganchos vacíos y cuántos, productos faltantes y cuáles, respeta el planograma, con botón para ver el planograma) → Enviar. No deja enviar sin responder el autocontrol.
+Flujo del repositor: nombre → código del cliente (se completan los datos) → **Confirmar datos** → fotos Lado A, Lado B y otras fotos → **autocontrol por lado** (carga completa, ganchos vacíos y cuántos, productos faltantes elegidos de la lista de ese lado, respeta el planograma, con botón para ver el planograma) → Enviar. No deja enviar sin responder el autocontrol.
 
 ## Configurar
 1. Creá una planilla de Google nueva → Extensiones → Apps Script → pegá `apps-script/Code.gs` (y, si querés probar la IA, `apps-script/PrefiltroIA.gs` como segundo archivo).

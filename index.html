@@ -37,6 +37,10 @@ input:focus,textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
 .ov button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--rj);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 #paso2{display:none}
 .ctl{margin-top:12px;border-top:1px solid #e3e8f2;padding-top:10px}
+.prods{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.prods b{width:100%;font-size:13px;color:#555;margin-top:4px}
+.prods label{display:flex;align-items:center;gap:6px;border:1px solid #cfd8e8;border-radius:8px;padding:8px 10px;font-size:15px;background:#fff;min-height:40px}
+.prods label.on{border-color:#c62828;background:#fdecea}.prods input{width:20px;height:20px;margin:0}
+.hint{font-style:italic;color:#8a8f98;font-size:13px;margin-top:4px}
 .ctl h4{margin:0 0 6px;color:var(--az);font-size:15px}
 .ctl .q{margin:8px 0}.ctl .q>div:first-child{font-size:14px;font-weight:600;margin-bottom:6px}
 .opc{display:flex;gap:8px}.opc button{flex:1;padding:10px 4px;border:2px solid var(--bd);background:#fff;border-radius:10px;font-size:15px;font-weight:700;color:#1b2330;cursor:pointer}
@@ -108,6 +112,8 @@ const PREG=[["carga","¿La carga está completa?","si"],["ganchos","¿Quedaron g
 function planoDe(c){const k=c&&c.plano;return k&&CONFIG.PLANOGRAMAS&&CONFIG.PLANOGRAMAS[k]?{k,...CONFIG.PLANOGRAMAS[k]}:null}
 function verPlano(p){$("#ovplt").textContent=p.nombre;const im=$("#ovpli");im.style.display="";im.onerror=()=>{im.style.display="none";$("#ovplt").textContent=p.nombre+": la imagen todavía no está cargada."};im.src=p.img;$("#ovpl").style.display="flex"}
 $("#ovplb").onclick=()=>{$("#ovpl").style.display="none"};
+function prodsDe(l){const pl=planoDe(cli);return pl&&pl.productos&&pl.productos[l]?pl.productos[l]:(CONFIG.PRODUCTOS_TODOS||{})}
+function faltantes(l){const c=ctl[l],todos=Object.values(prodsDe(l)).flat();return (c.faltan_sel||[]).filter(p=>todos.includes(p)).sort((a,b)=>todos.indexOf(a)-todos.indexOf(b))}
 function ctlUI(l){const el=$("#ctl"+l);if(!el)return;const c=ctl[l],pl=planoDe(cli);
  const esc=v=>String(v||"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
  el.innerHTML=`<h4>Autocontrol ${TIT[l]}</h4>`+PREG.map(([k,t,bueno])=>{
@@ -115,11 +121,14 @@ function ctlUI(l){const el=$("#ctl"+l);if(!el)return;const c=ctl[l],pl=planoDe(c
   const opc=["SI","NO"].map(v=>{const sel=c[k]===v,cls=sel?((v==="SI")===(bueno==="si")?"si":"no"):"";return `<button type="button" class="${cls}" data-k="${k}" data-v="${v}">${v==="SI"?"Sí":"No"}</button>`}).join("");
   let extra="";
   if(k==="ganchos"&&c.ganchos==="SI")extra=`<div class="det"><input type="number" min="1" inputmode="numeric" placeholder="¿Cuántos ganchos vacíos?" data-d="ganchos_n" value="${esc(c.ganchos_n)}"></div>`;
-  if(k==="faltan"&&c.faltan==="SI")extra=`<div class="det"><input placeholder="¿Qué productos faltan?" data-d="faltan_det" value="${esc(c.faltan_det)}"></div>`;
+  if(k==="faltan"&&c.faltan==="SI"){const sel=c.faltan_sel||[];
+   extra=`<div class="hint">Seleccioná mínimo una opción</div>`+Object.entries(prodsDe(l)).map(([g,arr])=>`<div class="prods"><b>${esc(g)}</b>`+arr.map(p=>{const on=sel.includes(p);
+    return `<label class="${on?"on":""}"><input type="checkbox" data-p="${esc(p)}"${on?" checked":""}>${esc(p)}</label>`}).join("")+`</div>`).join("")}
   if(k==="plano")extra=`<div class="sub">Compará con el <button type="button" class="verpl">${esc(pl.nombre)}</button></div>`;
   return `<div class="q"><div>${t}</div><div class="opc">${opc}</div>${extra}</div>`}).join("");
- el.querySelectorAll(".opc button").forEach(b=>b.onclick=()=>{c[b.dataset.k]=b.dataset.v;if(b.dataset.k==="ganchos"&&b.dataset.v==="NO")delete c.ganchos_n;if(b.dataset.k==="faltan"&&b.dataset.v==="NO")delete c.faltan_det;ctlUI(l);guardar()});
+ el.querySelectorAll(".opc button").forEach(b=>b.onclick=()=>{c[b.dataset.k]=b.dataset.v;if(b.dataset.k==="ganchos"&&b.dataset.v==="NO")delete c.ganchos_n;if(b.dataset.k==="faltan"&&b.dataset.v==="NO"){delete c.faltan_sel;delete c.faltan_det}ctlUI(l);guardar()});
  el.querySelectorAll("[data-d]").forEach(i=>i.oninput=()=>{c[i.dataset.d]=i.value;guardar()});
+ el.querySelectorAll("[data-p]").forEach(i=>i.onchange=()=>{const p=i.dataset.p,a=(c.faltan_sel||[]).filter(x=>x!==p);if(i.checked)a.push(p);c.faltan_sel=a;i.parentNode.classList.toggle("on",i.checked);guardar()});
  const vb=el.querySelector(".verpl");if(vb)vb.onclick=()=>verPlano(pl)}
 function ctlFalta(){const pl=planoDe(cli);
  for(const l of ["A","B"]){const c=ctl[l],t=TIT[l];
@@ -127,12 +136,12 @@ function ctlFalta(){const pl=planoDe(cli);
   if(!c.ganchos)return `${t}: falta responder si quedaron ganchos vacíos.`;
   if(c.ganchos==="SI"&&!(parseInt(c.ganchos_n,10)>0))return `${t}: poné cuántos ganchos quedaron vacíos.`;
   if(!c.faltan)return `${t}: falta responder si faltan productos.`;
-  if(c.faltan==="SI"&&!String(c.faltan_det||"").trim())return `${t}: escribí qué productos faltan.`;
+  if(c.faltan==="SI"&&!faltantes(l).length)return `${t}: seleccioná mínimo un producto que falta.`;
   if(pl&&!c.plano)return `${t}: falta responder si respeta el planograma.`}
  return ""}
 function ctlPayload(){const pl=planoDe(cli),o={};
  ["A","B"].forEach(l=>{const c=ctl[l];o[l]={carga_completa:c.carga,ganchos_vacios:c.ganchos,ganchos_cant:c.ganchos==="SI"?String(parseInt(c.ganchos_n,10)):"",
-  faltan_productos:c.faltan,productos_faltantes:c.faltan==="SI"?String(c.faltan_det||"").trim():"",respeta_planograma:pl?c.plano:"SIN PLANOGRAMA"}});return o}
+  faltan_productos:c.faltan,productos_faltantes:c.faltan==="SI"?faltantes(l).join(", "):"",respeta_planograma:pl?c.plano:"SIN PLANOGRAMA"}});return o}
 function comprimir(file,max=1600,q=.8){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
