@@ -3,7 +3,7 @@
 // que la página de revisión muestra como ayuda al supervisor.
 // Está apagado hasta que se configure. Para probarlo:
 //   1. Propiedades del script → ANTHROPIC_API_KEY (clave de la API de Claude; cada análisis tiene costo).
-//   2. Subir las imágenes de los planogramas a la carpeta planogramas/ del repo (las toma de la página publicada).
+//   2. Las imágenes de los planogramas están en planogramas/ del repo (las toma de la página publicada).
 //   3. Ejecutar a mano la función prefiltroIA() desde el editor de Apps Script (analiza hasta 5 envíos por vez).
 var IA_MODELO = "claude-opus-5-5";
 var IA_MAX_POR_CORRIDA = 5;
@@ -45,7 +45,7 @@ function analizarEnvio_(key, r, idx, plan) {
       ", ganchos vacíos=" + r[idx[l + "_ganchos_vacios"]] + " " + r[idx[l + "_ganchos_cant"]] + ", faltan productos=" + r[idx[l + "_faltan_productos"]] +
       " " + r[idx[l + "_productos_faltantes"]] + ", respeta planograma=" + r[idx[l + "_respeta_planograma"]] });
   });
-  contenido.push({ type: "text", text: "Compará cada lado del exhibidor de pilas Rayovac (arbolito) con el planograma. " +
+  contenido.push({ type: "text", text: "Compará cada lado del exhibidor Rayovac (arbolito) con el planograma. El planograma tiene dos partes, pilas y focos/lint, que se cargan alternadas por cuadrante. " +
     "Fijate si hay ganchos vacíos, productos faltantes o fuera de lugar. Si la foto no deja ver bien algo, decilo. " +
     "Respondé en español, breve. veredicto=REVISAR si ves cualquier problema o duda, OK solo si todo coincide." });
   var cuerpo = {

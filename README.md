@@ -16,8 +16,9 @@ Las fotos quedan en Drive: carpeta "Fotos Arbolito Rayovac" → una subcarpeta p
 
 ## Planogramas
 - En `clientes.js` cada cliente tiene `plano`: `"P1"` (Planograma 1, generales), `"P2"` (Planograma 2, Stock San Lorenzo) o `""` si todavía no tiene asignado (el repositor no ve la pregunta del planograma y se guarda "SIN PLANOGRAMA").
-- Las imágenes van en `planogramas/planograma1.jpg` y `planogramas/planograma2.jpg` (nombres en `config.js`).
-- Pendientes de asignar: Cooperativa Chortitzer, Venturio CDE, Davida Maxi Central, Davida SM Maxi I y Retail Hernandarias.
+- Las imágenes están en `planogramas/planograma1.jpg` y `planogramas/planograma2.jpg` (pilas arriba, focos/lint abajo), sacadas del PDF "Planograma Arbolito actualizado" del 16/12/2026.
+- Según ese PDF: Planograma 1 para los 19 Stock de su lista (Terminal = Rca. Argentina, PJ Caballero = Retail S.A. PJC) y Planograma 2 para Stock San Lorenzo (14306).
+- Pendientes de asignar (no figuran en el PDF): Cooperativa Chortitzer, Davida Maxi Central, Davida SM Maxi I, Venturio PJC y Venturio CDE.
 
 ## Revisión de supervisores
 `revision.html` (misma página publicada, agregando `/revision.html`): clave, nombre del revisor, filtro por supervisor y estado. Muestra cada envío con las fotos al lado del planograma y las respuestas del autocontrol (en rojo lo que está mal). Botones **Aprobado** / **Observado** (Observado pide comentario). Se guarda en la hoja: estado, quién, cuándo y comentario.
